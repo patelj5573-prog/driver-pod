@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driver POD</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Driver POD">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#edf0f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf0f6; --card:#fff; --ink:#1d2a44; --muted:#566179; --line:#b9c1cf;
+  --navy:#1d2a44; --green:#2a5233; --red:#8a2822; --on:#fff; --on-soft:#d5e6d8;
+  --off:#e4e6eb; --off-ink:#333f55; --warn:#8a4b00; --warn-bg:#fff3dd; --focus:#2f6fde;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10151f; --card:#1a2130; --ink:#eaeef6; --muted:#a3aec2; --line:#465069;
+  --navy:#3a5488; --green:#2f6b3e; --red:#a3382f; --on-soft:#d5ecd9;
+  --off:#2a3346; --off-ink:#d3dae8; --warn:#ffcf8a; --warn-bg:#3a2c12; --focus:#8ab4ff;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 14px)}
+main,header{max-width:560px;margin:0 auto}
+header{padding:4px 4px 14px}
+h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 16px}
+.card{background:var(--card);border-radius:16px;padding:20px 18px;margin:0 0 14px}
+.f{margin:0 0 16px;min-width:0}
+.f:last-child{margin-bottom:0}
+.f>label,.lbl{display:block;font-weight:600;margin:0 0 6px;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input:not([type=radio]):not([type=file]),textarea{
+  display:block;width:100%;min-width:0;min-height:50px;font:inherit;font-size:17px;color:var(--ink);
+  background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;margin:0;
+  -webkit-appearance:none;appearance:none}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+textarea{min-height:84px;resize:vertical}
+#reg{text-transform:uppercase}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,.seg input:focus-visible+span,.pick:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.unit{display:flex;align-items:center;gap:10px}
+.unit b{flex:none}
+fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+fieldset:last-child{margin-bottom:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg.stack{grid-template-columns:1fr}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;left:0;top:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:var(--off);color:var(--off-ink);font-weight:600;padding:8px 12px}
+.seg.stack span{justify-content:flex-start;padding-left:16px}
+.seg input:checked+span{background:var(--navy);color:var(--on)}
+.seg input:checked+span::after{content:"✓";margin-left:10px}
+.seg.stack input:checked+span::after{margin-left:auto}
+.yn input[value=Yes]:checked+span{background:var(--green)}
+.yn input[value=No]:checked+span{background:var(--red)}
+.total{border-radius:12px;background:var(--green);color:var(--on);padding:13px 16px;margin:0 0 16px}
+.total:last-child{margin-bottom:0}
+.total small{display:block;font-size:15px;color:var(--on-soft)}
+.total strong{font-size:25px;line-height:1.25;font-variant-numeric:tabular-nums}
+.total.navy{background:var(--navy)} .total.navy small{color:#d6def0}
+.note{font-size:15px;color:var(--muted);margin:6px 0 0}
+.warn{font-size:15px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:9px 12px;margin:0 0 16px}
+.sub{border:1.5px solid var(--line);border-radius:12px;padding:16px 14px;margin:0 0 16px}
+.sub .f:last-child{margin-top:16px}
+.sub fieldset{margin-bottom:16px}
+.sub>fieldset:nth-last-child(2):has(+[hidden]),.sub fieldset:has(+[hidden]){margin-bottom:0}
+.sub h3{font-size:17px;margin:0 0 12px}
+[hidden]{display:none!important}
+button,.pick{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;font-weight:600;color:var(--on);background:var(--navy);padding:10px 14px;margin:0 0 10px;cursor:pointer;text-align:center;touch-action:manipulation}
+button:active,.pick:active{opacity:.82}
+button.green{background:var(--green)}
+button.line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+button.red{background:var(--red)}
+.pick{position:relative;background:var(--off);color:var(--off-ink);margin:0}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+#thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+#thumbs:empty{display:none}
+.th{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--off)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;margin:0;background:none}
+.th button span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(15,20,32,.82);color:#fff;font-size:17px;line-height:1}
+#missing{margin:0 0 14px}
+#missing p{margin:0 0 8px;font-weight:600}
+#missing div{display:flex;flex-wrap:wrap;gap:8px}
+#missing button{width:auto;min-height:44px;margin:0;padding:6px 13px;font-size:15px;background:var(--warn-bg);color:var(--warn)}
+details{margin:0 0 14px}
+summary{font-weight:600;min-height:44px;padding:10px 0;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);border-radius:10px;padding:13px;margin:0;-webkit-user-select:text;user-select:text}
+.gap{height:10px}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:532px;margin:0 auto;background:#0b1220;color:#fff;border:1px solid #465069;border-radius:12px;padding:13px 16px;font-size:16px;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px 20px 12px;width:calc(100% - 36px);max-width:420px}
+dialog::backdrop{background:rgba(8,12,22,.55)}
+dialog h2{margin-bottom:8px} dialog p{margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Driver POD</h1>
+  <p class="note" id="install" hidden>To install: tap Share in Safari, then Add to Home Screen. It then works without signal.</p>
+</header>
+<main>
+<form id="form" autocomplete="off" novalidate>
+  <section class="card">
+    <h2>1. Driver and shift</h2>
+    <div class="f"><label for="driver">Driver name</label><input id="driver" autocapitalize="words" autocorrect="off"></div>
+    <div class="f"><label for="date">Date</label><input id="date" type="date"></div>
+    <div class="total navy"><small>Day of the week</small><strong id="dayOut">—</strong></div>
+    <div class="f"><label for="company">Working for</label><input id="company" placeholder="Company name" autocapitalize="words"></div>
+    <fieldset id="shift"><legend class="lbl">Shift</legend>
+      <div class="seg"><label><input type="radio" name="shift" value="Days"><span>Days</span></label><label><input type="radio" name="shift" value="Nights"><span>Nights</span></label></div>
+    </fieldset>
+    <div class="two">
+      <div class="f"><label for="start">Start time</label><input id="start" type="time"></div>
+      <div class="f"><label for="finish">Finish time</label><input id="finish" type="time"></div>
+    </div>
+    <p class="warn" id="timeWarn" hidden></p>
+    <div class="total"><small>Total shift hours, including breaks</small><strong id="hoursOut">—</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Vehicle and journey</h2>
+    <div class="f"><label for="reg">Vehicle registration</label><input id="reg" autocapitalize="characters" autocorrect="off" spellcheck="false"></div>
+    <div class="two">
+      <div class="f"><label for="milesStart">Start miles</label><input id="milesStart" inputmode="numeric"></div>
+      <div class="f"><label for="milesEnd">End miles</label><input id="milesEnd" inputmode="numeric"></div>
+    </div>
+    <p class="warn" id="milesWarn" hidden></p>
+    <div class="total"><small>Total mileage</small><strong id="milesOut">—</strong></div>
+    <div class="f"><label for="from">Collection from</label><input id="from" autocapitalize="words"></div>
+    <div class="f"><label for="dest">Destination</label><textarea id="dest" autocapitalize="words"></textarea><p class="note">More than one drop? Put each place on a new line.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Fuel report</h2>
+    <div id="fuelBlocks"></div>
+    <div class="f" id="stationWrap" hidden><label for="station">Fuel station</label><input id="station" autocapitalize="words"></div>
+    <fieldset id="cabin"><legend class="lbl">Fuel card inside cabin?</legend>
+      <div class="seg yn"><label><input type="radio" name="cabin" value="Yes"><span>Yes</span></label><label><input type="radio" name="cabin" value="No"><span>No</span></label></div>
+    </fieldset>
+    <div class="f"><label for="comments">Additional comments</label><textarea id="comments" placeholder="If applicable"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>4. POD sheet photo</h2>
+    <div id="thumbs"></div>
+    <label class="pick" id="photoPick"><span id="pickText">Add photo</span><input id="photo" type="file" accept="image/*" multiple aria-label="Add photo of completed sheet"></label>
+    <p class="note">Photos stay on this phone until you share them.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. Share or save</h2>
+    <div id="missing" hidden><p id="missHead"></p><div id="missList"></div></div>
+    <details><summary>Preview report</summary><pre id="preview"></pre></details>
+    <button type="button" class="green" id="btnShare">Share to WhatsApp</button>
+    <button type="button" id="btnSave">Save as PDF</button>
+    <div class="gap"></div>
+    <button type="button" class="line" id="btnReset" style="margin:0">Reset for next shift</button>
+  </section>
+</form>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgH">
+  <h2 id="dlgH">Reset for next shift?</h2>
+  <p id="dlgUnsent" class="warn" hidden>This report hasn't been shared or saved since your last change.</p>
+  <p id="dlgText"></p>
+  <button type="button" class="red" id="dlgYes">Reset</button>
+  <button type="button" class="line" id="dlgNo">Keep this report</button>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var KEY='driverPod.v1';
+var TEXT=['driver','date','company','start','finish','reg','milesStart','milesEnd','from','dest','station','comments'];
+var RADIO=['shift','cabin'];
+var CARDS=['Certas','The Fuelcard Company','Other'];
+var FUELS=[['diesel','Diesel'],['adblue','AdBlue']];
+
+/* ---------- fuel blocks (Diesel and AdBlue are identical) ---------- */
+FUELS.forEach(function(f){
+  var k=f[0],n=f[1],d=document.createElement('div');
+  d.className='sub';
+  d.innerHTML='<h3>'+n+'</h3><fieldset id="'+k+'"><legend class="lbl">Filled '+n+'?</legend><div class="seg yn">'+
+    ['Yes','No'].map(function(v){return '<label><input type="radio" name="'+k+'" value="'+v+'"><span>'+v+'</span></label>'}).join('')+
+    '</div></fieldset><div id="'+k+'More" hidden><div class="f"><label for="'+k+'L">Quantity in litres</label><div class="unit"><input id="'+k+'L" inputmode="decimal"><b>L</b></div></div>'+
+    '<fieldset id="'+k+'Card"><legend class="lbl">Fuel card used for '+n+'</legend><div class="seg stack">'+
+    CARDS.map(function(v){return '<label><input type="radio" name="'+k+'Card" value="'+v+'"><span>'+v+'</span></label>'}).join('')+
+    '</div></fieldset><div class="f" id="'+k+'OtherWrap" hidden><label for="'+k+'Other">Which card?</label><input id="'+k+'Other"></div></div>';
+  $('fuelBlocks').appendChild(d);
+  TEXT.push(k+'L',k+'Other'); RADIO.push(k,k+'Card');
+});
+
+/* ---------- state ---------- */
+var meta={sent:false}, photos=[], nextId=1;
+function pad(n){return String(n).padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function getR(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
+function setR(n,v){document.querySelectorAll('input[name="'+n+'"]').forEach(function(e){e.checked=e.value===v})}
+function read(){var o={};TEXT.forEach(function(k){o[k]=$(k).value.trim()});RADIO.forEach(function(k){o[k]=getR(k)});o.reg=o.reg.toUpperCase();return o}
+function write(o){TEXT.forEach(function(k){$(k).value=o[k]||''});RADIO.forEach(function(k){setR(k,o[k]||'')})}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:read(),m:meta}))}catch(e){}}
+
+/* ---------- calculations ---------- */
+function num(s){
+  s=String(s||'').replace(/\s/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');
+  return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):null;
+}
+function mins(t){var m=/^(\d{2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null}
+function shiftInfo(v){
+  var a=mins(v.start),b=mins(v.finish);
+  if(a===null||b===null)return null;
+  if(a===b)return {bad:true,msg:'Start and finish are the same time.'};
+  var over=b<a,t=over?b+1440-a:b-a;
+  var msg=t>15*60?'That is a '+fmtH(t)+' shift. Check both times.':'';
+  return {over:over,mins:t,msg:msg};
+}
+function fmtH(t){var h=Math.floor(t/60),m=t%60;return h+'h'+(m?' '+m+'m':'')}
+function milesInfo(v){
+  var a=num(v.milesStart),b=num(v.milesEnd);
+  if((v.milesStart&&a===null)||(v.milesEnd&&b===null))return {bad:true,msg:'Miles should be numbers only.'};
+  if(a===null||b===null)return null;
+  if(b<a)return {bad:true,msg:'End miles is lower than start miles.'};
+  var d=Math.round((b-a)*10)/10;
+  return {miles:d,msg:d>800?d.toLocaleString('en-GB')+' miles in one shift looks high. Check both readings.':''};
+}
+function dateObj(s){var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return p?new Date(+p[1],p[2]-1,+p[3],12):null}
+function day(s){var d=dateObj(s);return d?d.toLocaleDateString('en-GB',{weekday:'long'}):''}
+function longDate(s){var d=dateObj(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''}
+function dests(v){return v.dest.split(/\n/).map(function(x){return x.trim()}).filter(Boolean)}
+
+/* ---------- report ---------- */
+var NA='Not entered';
+function sections(v){
+  var s=shiftInfo(v),m=milesInfo(v),d=dests(v);
+  var fuel=[];
+  FUELS.forEach(function(f){
+    var k=f[0];
+    if(v[k]==='Yes'){
+      var l=num(v[k+'L']);
+      fuel.push([f[1],l===null?(v[k+'L']||'Filled, litres not entered'):l.toLocaleString('en-GB')+' L']);
+      fuel.push([f[1]+' card',v[k+'Card']==='Other'?(v[k+'Other']||'Other'):(v[k+'Card']||NA)]);
+    }else fuel.push([f[1],v[k]==='No'?'Not filled':NA]);
+  });
+  if(v.diesel==='Yes'||v.adblue==='Yes')fuel.push(['Fuel station',v.station||NA]);
+  fuel.push(['Fuel card inside cabin',v.cabin||NA]);
+  if(v.comments)fuel.push(['Comments',v.comments]);
+  return [
+    ['Driver and shift',[['Driver',v.driver||NA],['Date',v.date?day(v.date)+' '+longDate(v.date):NA],['Working for',v.company||NA],['Shift',v.shift||NA],
+      ['Start',v.start||NA],['Finish',v.finish?v.finish+(s&&s.over?' (next day)':''):NA],['Total hours',s&&!s.bad?fmtH(s.mins)+' (including breaks)':NA]]],
+    ['Vehicle and journey',[['Vehicle reg',v.reg||NA],['Start miles',v.milesStart||NA],['End miles',v.milesEnd||NA],['Total mileage',m&&!m.bad?m.miles.toLocaleString('en-GB')+' miles':NA],
+      ['Collection from',v.from||NA],['Destination',d.length?(d.length>1?'\n'+d.map(function(x,i){return (i+1)+'. '+x}).join('\n'):d[0]):NA]]],
+    ['Fuel report',fuel]
+  ];
+}
+function reportText(v){
+  return '*DAILY DRIVER POD*\n\n'+sections(v).map(function(s){
+    return '*'+s[0]+'*\n'+s[1].map(function(r){return r[0]+':'+(r[1][0]==='\n'?'':' ')+r[1]}).join('\n');
+  }).join('\n\n');
+}
+function missing(v){
+  var out=[],add=function(ok,id,label){if(!ok)out.push([id,label])};
+  var s=shiftInfo(v),m=milesInfo(v);
+  add(v.driver,'driver','Driver name');add(v.date,'date','Date');add(v.company,'company','Working for');add(v.shift,'shift','Shift');
+  add(v.start,'start','Start time');add(v.finish,'finish','Finish time');if(s&&s.bad)add(false,'finish','Check times');
+  add(v.reg,'reg','Vehicle reg');add(v.milesStart,'milesStart','Start miles');add(v.milesEnd,'milesEnd','End miles');if(m&&m.bad)add(false,'milesEnd','Check miles');
+  add(v.from,'from','Collection');add(dests(v).length,'dest','Destination');
+  FUELS.forEach(function(f){var k=f[0];add(v[k],k,f[1]+' yes/no');
+    if(v[k]==='Yes'){add(num(v[k+'L'])!==null,k+'L',f[1]+' litres');add(v[k+'Card'],k+'Card',f[1]+' card');
+      if(v[k+'Card']==='Other')add(v[k+'Other'],k+'Other',f[1]+' card name')}});
+  if(v.diesel==='Yes'||v.adblue==='Yes')add(v.station,'station','Fuel station');
+  add(v.cabin,'cabin','Card in cabin');add(photos.length,'photoPick','POD photo');
+  return out;
+}
+
+/* ---------- render ---------- */
+function warn(id,msg){$(id).hidden=!msg;$(id).textContent=msg||''}
+function render(){
+  var v=read(),s=shiftInfo(v),m=milesInfo(v);
+  $('dayOut').textContent=day(v.date)||'—';
+  $('hoursOut').textContent=s&&!s.bad?fmtH(s.mins)+(s.over?' (+1 day)':''):'—';
+  warn('timeWarn',s&&s.msg);
+  $('milesOut').textContent=m&&!m.bad?m.miles.toLocaleString('en-GB')+' miles':'—';
+  warn('milesWarn',m&&m.msg);
+  FUELS.forEach(function(f){$(f[0]+'More').hidden=v[f[0]]!=='Yes';$(f[0]+'OtherWrap').hidden=v[f[0]+'Card']!=='Other'});
+  $('stationWrap').hidden=!(v.diesel==='Yes'||v.adblue==='Yes');
+  var miss=missing(v),list=$('missList');
+  $('missing').hidden=!miss.length;
+  $('missHead').textContent=miss.length===1?'1 thing to finish':miss.length+' things to finish';
+  list.textContent='';
+  miss.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];b.onclick=function(){jump(x[0])};list.appendChild(b)});
+  $('preview').textContent=reportText(v);
+  $('pickText').textContent=photos.length?'Add another photo':'Add photo';
+}
+function jump(id){
+  var e=$(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (e.closest('.f')||e).scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+  var t=/^(INPUT|TEXTAREA)$/.test(e.tagName)?e:e.querySelector('input');
+  if(t&&t.type!=='file')t.focus({preventScroll:true});
+}
+function changed(e){
+  if(e&&e.target&&e.target.id==='photo')return;
+  meta.sent=false;persist();render();
+}
+$('form').addEventListener('input',changed);
+$('form').addEventListener('change',changed);
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+
+var tt;
+function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},ms||3200)}
+function markSent(){meta.sent=true;persist()}
+
+/* ---------- photos: kept in IndexedDB so they survive closing the app ---------- */
+var dbp=null;
+function db(){
+  return dbp||(dbp=new Promise(function(ok,no){
+    var r=indexedDB.open('driverPod',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('photos',{keyPath:'id'})};
+    r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};
+  }));
+}
+function store(fn){return db().then(function(d){return new Promise(function(ok,no){
+  var t=d.transaction('photos','readwrite'),q=fn(t.objectStore('photos'));
+  t.oncomplete=function(){ok(q&&q.result)};t.onerror=t.onabort=function(){no(t.error)};
+})})}
+function addThumb(p){
+  p.url=URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'}));
+  var d=document.createElement('div');d.className='th';
+  var i=document.createElement('img');i.src=p.url;i.alt='POD sheet photo';
+  var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Remove photo');b.innerHTML='<span>✕</span>';
+  b.onclick=function(){photos=photos.filter(function(x){return x!==p});URL.revokeObjectURL(p.url);d.remove();
+    store(function(s){return s.delete(p.id)}).catch(function(){});changed()};
+  d.append(i,b);$('thumbs').appendChild(d);
+}
+function shrink(file){
+  return new Promise(function(ok,no){
+    var u=URL.createObjectURL(file),im=new Image();
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error('unreadable'))};
+    im.onload=function(){
+      var k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
+      var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b){if(!b)return no(new Error('encode'));b.arrayBuffer().then(function(a){ok({buf:a,w:c.width,h:c.height})},no)},'image/jpeg',.85);
+    };
+    im.src=u;
+  });
+}
+$('photo').addEventListener('change',async function(){
+  var files=[].slice.call(this.files),bad=0,unsaved=0;this.value='';
+  for(var i=0;i<files.length;i++){
+    try{
+      var p=await shrink(files[i]);p.id=nextId++;photos.push(p);addThumb(p);
+      try{await store(function(s){return s.put({id:p.id,buf:p.buf,w:p.w,h:p.h})})}catch(e){unsaved++}
+    }catch(e){bad++}
+  }
+  changed();
+  if(bad)toast(bad+' photo'+(bad>1?'s':'')+' could not be read. Try taking it again.',5000);
+  else if(unsaved)toast('Photo added, but it will be lost if you close the app. Share it before then.',6000);
+});
+
+/* ---------- share ---------- */
+function copySync(t){
+  var a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  a.remove();return ok;
+}
+/* Shift date and type, e.g. 12-01-27_days. A slash is not allowed in a file name. */
+function baseName(v){
+  var p=(v.date||today()).split('-');
+  return p[2]+'-'+p[1]+'-'+p[0].slice(2)+(v.shift?'_'+v.shift.toLowerCase():'');
+}
+/* On iPhone, WhatsApp keeps either the text or the photos when given both,
+   so the report travels as a picture alongside the POD photos. */
+function reportImage(v){
+  var W=1080,M=64,C=400,F='Helvetica, Arial, sans-serif',c=document.createElement('canvas'),x=c.getContext('2d'),H=0;
+  function paint(draw){
+    var y=M+50;
+    function t(s,px,size,bold,col){if(draw){x.font=(bold?'bold ':'')+size+'px '+F;x.fillStyle=col;x.fillText(s,px,y)}}
+    t('Daily Driver POD',M,58,true,'#1d2a44');y+=20;
+    sections(v).forEach(function(s){
+      y+=66;t(s[0],M,38,true,'#2a5233');y+=18;
+      if(draw){x.fillStyle='#b9c1cf';x.fillRect(M,y,W-M*2,2)}
+      y+=8;
+      s[1].forEach(function(r){
+        wrap(r[1].replace(/^\n/,''),35,true,W-M-C).forEach(function(l,i){y+=49;if(!i)t(r[0],M,33,false,'#566179');t(l,C,35,true,'#1d2a44')});
+      });
+    });
+    H=y+M;
+  }
+  paint(false);c.width=W;c.height=Math.ceil(H);
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);paint(true);
+  var b=atob(c.toDataURL('image/jpeg',.93).split(',')[1]),a=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+  return new File([a],baseName(v)+'_report.jpg',{type:'image/jpeg'});
+}
+async function share(files,done){
+  try{await navigator.share({files:files});markSent();if(done)toast(done,5000);return true}
+  catch(e){return !!e&&e.name==='AbortError'}
+}
+$('btnShare').onclick=async function(){
+  var v=read(),files=[reportImage(v)].concat(photos.map(function(p,i){return new File([p.buf],baseName(v)+'_photo'+(i+1)+'.jpg',{type:'image/jpeg'})}));
+  if(!(navigator.canShare&&navigator.canShare({files:files}))){toast('Sharing only works in the installed app or Safari.',5000);return}
+  var copied=copySync(reportText(v));
+  if(!await share(files,copied?'The report text is copied too, if you want to paste it.':''))toast('Sharing failed. Try Save as PDF instead.',5000);
+};
+
+/* ---------- PDF, built on the phone with no library ---------- */
+var W1252={0x20AC:128,0x2026:133,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151};
+function enc(s){
+  var o='';
+  for(var ch of s){var c=ch.codePointAt(0);
+    if(W1252[c])c=W1252[c];
+    else if(c>255||(c>126&&c<160)){var b=ch.normalize('NFD')[0].codePointAt(0);c=b<127?b:63}
+    if(c<32)c=32;
+    o+=(c===40||c===41||c===92?'\\':'')+String.fromCharCode(c)}
+  return o;
+}
+var mc=document.createElement('canvas').getContext('2d');
+function wrap(t,size,bold,max){
+  mc.font=(bold?'bold ':'')+size+'px Helvetica, Arial, sans-serif';
+  var out=[];
+  t.split('\n').forEach(function(par){
+    var line='';
+    par.split(' ').forEach(function(w){
+      while(mc.measureText(w).width>max){var n=w.length;while(n>1&&mc.measureText(w.slice(0,n)).width>max)n--;if(line){out.push(line);line=''}out.push(w.slice(0,n));w=w.slice(n)}
+      var tr=line?line+' '+w:w;
+      if(mc.measureText(tr).width>max){out.push(line);line=w}else line=tr;
+    });
+    out.push(line);
+  });
+  return out;
+}
+function buildPdf(v){
+  var PW=595,PH=842,M=48,pages=[],cur='',y=PH-M;
+  function txt(s,x,yy,size,bold,col){cur+='BT /F'+(bold?2:1)+' '+size+' Tf '+col+' rg '+x+' '+yy.toFixed(1)+' Td ('+enc(s)+') Tj ET\n'}
+  function need(h){if(y-h<M){pages.push({c:cur});cur='';y=PH-M}}
+  var INK='0.11 0.16 0.27',GREY='0.36 0.4 0.48';
+  y-=20;txt('Daily Driver POD',M,y,22,true,INK);y-=20;
+  sections(v).forEach(function(s){
+    need(66);y-=30;txt(s[0],M,y,13,true,INK);y-=7;cur+='0.73 0.76 0.81 RG 0.8 w '+M+' '+y.toFixed(1)+' m '+(PW-M)+' '+y.toFixed(1)+' l S\n';y-=4;
+    s[1].forEach(function(r){
+      wrap(r[1].replace(/^\n/,''),11,false,PW-M*2-150).forEach(function(l,i){need(17);y-=17;if(!i)txt(r[0],M,y,11,false,GREY);txt(l,M+150,y,11,false,INK)});
+    });
+  });
+  pages.push({c:cur});
+  photos.forEach(function(p){
+    var k=Math.min((PW-M)/p.w,(PH-M)/p.h),w=p.w*k,h=p.h*k;
+    pages.push({c:'q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((PW-w)/2).toFixed(2)+' '+((PH-h)/2).toFixed(2)+' cm /Im Do Q\n',img:p});
+  });
+  var parts=[],len=0,off=[];
+  function bytes(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+  function put(x){var a=typeof x==='string'?bytes(x):x;parts.push(a);len+=a.length}
+  function obj(n,body){off[n]=len;put(n+' 0 obj\n');body();put('\nendobj\n')}
+  function stream(d,data){put('<<'+d+'/Length '+data.length+'>>\nstream\n');put(data);put('\nendstream')}
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  var n=5;pages.forEach(function(p){p.id=n++;p.cid=n++;if(p.img)p.iid=n++});
+  obj(1,function(){put('<</Type/Catalog/Pages 2 0 R>>')});
+  obj(2,function(){put('<</Type/Pages/Count '+pages.length+'/Kids['+pages.map(function(p){return p.id+' 0 R'}).join(' ')+']>>')});
+  obj(3,function(){put('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>')});
+  obj(4,function(){put('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>')});
+  pages.forEach(function(p){
+    obj(p.id,function(){put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Contents '+p.cid+' 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>'+(p.img?'/XObject<</Im '+p.iid+' 0 R>>':'')+'>>>>')});
+    obj(p.cid,function(){stream('',bytes(p.c))});
+    if(p.img)obj(p.iid,function(){stream('/Type/XObject/Subtype/Image/Width '+p.img.w+'/Height '+p.img.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode',new Uint8Array(p.img.buf))});
+  });
+  var xr=len;
+  put('xref\n0 '+n+'\n0000000000 65535 f \n');
+  for(var i=1;i<n;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  put('trailer\n<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+$('btnSave').onclick=async function(){
+  var v=read(),name=baseName(v)+'.pdf',blob=buildPdf(v),file=new File([blob],name,{type:'application/pdf'});
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+    toast('Choose Save to Files',4000);
+    if(await share([file]))return;
+  }
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},60000);
+  markSent();toast('PDF saved to your downloads');
+};
+
+/* ---------- reset ---------- */
+var dlg=$('dlg');
+$('btnReset').onclick=function(){
+  $('dlgUnsent').hidden=meta.sent;
+  $('dlgText').textContent='This clears every field and all photos. The date goes back to today.';
+  dlg.showModal();
+};
+$('dlgNo').onclick=function(){dlg.close()};
+$('dlgYes').onclick=function(){
+  write({date:today()});
+  meta={sent:true};
+  photos.forEach(function(p){URL.revokeObjectURL(p.url)});photos=[];$('thumbs').textContent='';
+  store(function(s){return s.clear()}).catch(function(){});
+  persist();render();dlg.close();scrollTo(0,0);toast('Ready for your next shift');
+};
+
+/* ---------- start ---------- */
+function load(){
+  var s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s&&s.v){write(s.v);meta=s.m||meta}
+  freshen();
+  store(function(st){return st.getAll()}).then(function(a){
+    (a||[]).forEach(function(p){photos.push(p);addThumb(p);nextId=Math.max(nextId,p.id+1)});render();
+  }).catch(function(){});
+}
+/* An untouched form always shows today's date, even if it was reset yesterday */
+function freshen(){
+  var v=read(),used=['start','finish','milesEnd','from','dest','comments','shift','cabin','diesel','adblue'].some(function(k){return v[k]})||photos.length;
+  if(!v.date||!used)$('date').value=today();
+  render();
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)freshen()});
+load();
+var standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(/iPhone|iPad/i.test(navigator.userAgent)&&!standalone&&location.protocol==='https:'&&window.top===window)$('install').hidden=false;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
