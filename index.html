@@ -96,6 +96,9 @@ details{margin:0 0 14px}
 summary{font-weight:600;min-height:44px;padding:10px 0;cursor:pointer}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);border-radius:10px;padding:13px;margin:0;-webkit-user-select:text;user-select:text}
 .gap{height:10px}
+.sep{margin-top:14px}
+.tight{gap:10px}
+.ver{text-align:center;margin:0}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:532px;margin:0 auto;background:#0b1220;color:#fff;border:1px solid #465069;border-radius:12px;padding:13px 16px;font-size:16px;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:none}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px 20px 12px;width:calc(100% - 36px);max-width:420px}
@@ -162,12 +165,19 @@ dialog h2{margin-bottom:8px} dialog p{margin:0 0 16px}
     <h2>5. Share or save</h2>
     <div id="missing" hidden><p id="missHead"></p><div id="missList"></div></div>
     <details><summary>Preview report</summary><pre id="preview"></pre></details>
-    <button type="button" class="green" id="btnShare">Share to WhatsApp</button>
-    <button type="button" id="btnSave">Save as PDF</button>
+    <p class="lbl">Full report with photos (PDF)</p>
+    <button type="button" class="green" id="btnShare">Send PDF to WhatsApp</button>
+    <button type="button" id="btnSave">Save PDF to phone</button>
+    <p class="lbl sep">Or send separately</p>
+    <div class="two tight">
+      <button type="button" class="green" id="btnText">Text only</button>
+      <button type="button" class="green" id="btnPhotos">Photos only</button>
+    </div>
     <div class="gap"></div>
     <button type="button" class="line" id="btnReset" style="margin:0">Reset for next shift</button>
   </section>
 </form>
+<p class="note ver">Version 4</p>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgH">
@@ -382,39 +392,31 @@ function baseName(v){
   var p=(v.date||today()).split('-');
   return p[2]+'-'+p[1]+'-'+p[0].slice(2)+(v.shift?'_'+v.shift.toLowerCase():'');
 }
-/* On iPhone, WhatsApp keeps either the text or the photos when given both,
-   so the report travels as a picture alongside the POD photos. */
-function reportImage(v){
-  var W=1080,M=64,C=400,F='Helvetica, Arial, sans-serif',c=document.createElement('canvas'),x=c.getContext('2d'),H=0;
-  function paint(draw){
-    var y=M+50;
-    function t(s,px,size,bold,col){if(draw){x.font=(bold?'bold ':'')+size+'px '+F;x.fillStyle=col;x.fillText(s,px,y)}}
-    t('Daily Driver POD',M,58,true,'#1d2a44');y+=20;
-    sections(v).forEach(function(s){
-      y+=66;t(s[0],M,38,true,'#2a5233');y+=18;
-      if(draw){x.fillStyle='#b9c1cf';x.fillRect(M,y,W-M*2,2)}
-      y+=8;
-      s[1].forEach(function(r){
-        wrap(r[1].replace(/^\n/,''),35,true,W-M-C).forEach(function(l,i){y+=49;if(!i)t(r[0],M,33,false,'#566179');t(l,C,35,true,'#1d2a44')});
-      });
-    });
-    H=y+M;
-  }
-  paint(false);c.width=W;c.height=Math.ceil(H);
-  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);paint(true);
-  var b=atob(c.toDataURL('image/jpeg',.93).split(',')[1]),a=new Uint8Array(b.length);
-  for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-  return new File([a],baseName(v)+'_report.jpg',{type:'image/jpeg'});
-}
 async function share(files,done){
   try{await navigator.share({files:files});markSent();if(done)toast(done,5000);return true}
   catch(e){return !!e&&e.name==='AbortError'}
 }
+function canShare(files){return !!(navigator.canShare&&navigator.canShare({files:files}))}
+var NOSHARE='Sharing only works in the installed app or Safari.';
+function pdfFile(v){return new File([buildPdf(v)],baseName(v)+'.pdf',{type:'application/pdf'})}
 $('btnShare').onclick=async function(){
-  var v=read(),files=[reportImage(v)].concat(photos.map(function(p,i){return new File([p.buf],baseName(v)+'_photo'+(i+1)+'.jpg',{type:'image/jpeg'})}));
-  if(!(navigator.canShare&&navigator.canShare({files:files}))){toast('Sharing only works in the installed app or Safari.',5000);return}
-  var copied=copySync(reportText(v));
-  if(!await share(files,copied?'The report text is copied too, if you want to paste it.':''))toast('Sharing failed. Try Save as PDF instead.',5000);
+  var f=[pdfFile(read())];
+  if(!canShare(f))return toast(NOSHARE,5000);
+  if(!await share(f))toast('Sharing failed. Try Save PDF to phone instead.',5000);
+};
+/* On iPhone, WhatsApp drops the photos if text is shared with them, so each has its own button. */
+$('btnText').onclick=function(){
+  var t=reportText(read()),ok=copySync(t);
+  markSent();
+  toast(ok?'Report text copied. If WhatsApp does not open, paste it there.':'Opening WhatsApp',5000);
+  if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href='whatsapp://send?text='+encodeURIComponent(t);
+  else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');
+};
+$('btnPhotos').onclick=async function(){
+  if(!photos.length)return toast('Add a photo first.');
+  var v=read(),f=photos.map(function(p,i){return new File([p.buf],baseName(v)+'_photo'+(i+1)+'.jpg',{type:'image/jpeg'})});
+  if(!canShare(f))return toast(NOSHARE,5000);
+  if(!await share(f))toast('Sharing failed. Try Send PDF to WhatsApp instead.',5000);
 };
 
 /* ---------- PDF, built on the phone with no library ---------- */
@@ -443,6 +445,25 @@ function wrap(t,size,bold,max){
   });
   return out;
 }
+/* Up to 4 photos share a page. Tries each grid, upright and sideways, and keeps the one that shows them largest. */
+var PER_PAGE=4;
+function photoPage(ps,A,B){
+  var M=24,G=12,n=ps.length,best=null;
+  [[A,B],[B,A]].forEach(function(z){var PW=z[0],PH=z[1];
+  for(var cols=1;cols<=n;cols++){
+    var rows=Math.ceil(n/cols),cw=(PW-M*2-G*(cols-1))/cols,ch=(PH-M*2-G*(rows-1))/rows;
+    var least=Math.min.apply(null,ps.map(function(p){var k=Math.min(cw/p.w,ch/p.h);return p.w*p.h*k*k}));
+    if(!best||least>best.least*1.001)best={least:least,cols:cols,cw:cw,ch:ch,PW:PW,PH:PH};
+  }});
+  var c='',PW=best.PW,PH=best.PH;
+  ps.forEach(function(p,i){
+    var row=Math.floor(i/best.cols),col=i%best.cols,inRow=Math.min(best.cols,n-row*best.cols);
+    var k=Math.min(best.cw/p.w,best.ch/p.h),w=p.w*k,h=p.h*k;
+    var left=(PW-inRow*best.cw-(inRow-1)*G)/2+col*(best.cw+G),top=PH-M-row*(best.ch+G);
+    c+='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+(left+(best.cw-w)/2).toFixed(2)+' '+(top-(best.ch+h)/2).toFixed(2)+' cm /Im'+i+' Do Q\n';
+  });
+  return {c:c,imgs:ps,w:PW,h:PH};
+}
 function buildPdf(v){
   var PW=595,PH=842,M=48,pages=[],cur='',y=PH-M;
   function txt(s,x,yy,size,bold,col){cur+='BT /F'+(bold?2:1)+' '+size+' Tf '+col+' rg '+x+' '+yy.toFixed(1)+' Td ('+enc(s)+') Tj ET\n'}
@@ -456,25 +477,22 @@ function buildPdf(v){
     });
   });
   pages.push({c:cur});
-  photos.forEach(function(p){
-    var k=Math.min((PW-M)/p.w,(PH-M)/p.h),w=p.w*k,h=p.h*k;
-    pages.push({c:'q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((PW-w)/2).toFixed(2)+' '+((PH-h)/2).toFixed(2)+' cm /Im Do Q\n',img:p});
-  });
+  for(var g=0;g<photos.length;g+=PER_PAGE)pages.push(photoPage(photos.slice(g,g+PER_PAGE),PW,PH));
   var parts=[],len=0,off=[];
   function bytes(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
   function put(x){var a=typeof x==='string'?bytes(x):x;parts.push(a);len+=a.length}
   function obj(n,body){off[n]=len;put(n+' 0 obj\n');body();put('\nendobj\n')}
   function stream(d,data){put('<<'+d+'/Length '+data.length+'>>\nstream\n');put(data);put('\nendstream')}
   put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  var n=5;pages.forEach(function(p){p.id=n++;p.cid=n++;if(p.img)p.iid=n++});
+  var n=5;pages.forEach(function(p){p.id=n++;p.cid=n++;p.iids=(p.imgs||[]).map(function(){return n++})});
   obj(1,function(){put('<</Type/Catalog/Pages 2 0 R>>')});
   obj(2,function(){put('<</Type/Pages/Count '+pages.length+'/Kids['+pages.map(function(p){return p.id+' 0 R'}).join(' ')+']>>')});
   obj(3,function(){put('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>')});
   obj(4,function(){put('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>')});
   pages.forEach(function(p){
-    obj(p.id,function(){put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Contents '+p.cid+' 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>'+(p.img?'/XObject<</Im '+p.iid+' 0 R>>':'')+'>>>>')});
+    obj(p.id,function(){put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+(p.w||PW)+' '+(p.h||PH)+']/Contents '+p.cid+' 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>'+(p.imgs?'/XObject<<'+p.iids.map(function(d,i){return '/Im'+i+' '+d+' 0 R'}).join('')+'>>':'')+'>>>>')});
     obj(p.cid,function(){stream('',bytes(p.c))});
-    if(p.img)obj(p.iid,function(){stream('/Type/XObject/Subtype/Image/Width '+p.img.w+'/Height '+p.img.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode',new Uint8Array(p.img.buf))});
+    (p.imgs||[]).forEach(function(m,i){obj(p.iids[i],function(){stream('/Type/XObject/Subtype/Image/Width '+m.w+'/Height '+m.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode',new Uint8Array(m.buf))})});
   });
   var xr=len;
   put('xref\n0 '+n+'\n0000000000 65535 f \n');
@@ -483,13 +501,13 @@ function buildPdf(v){
   return new Blob(parts,{type:'application/pdf'});
 }
 $('btnSave').onclick=async function(){
-  var v=read(),name=baseName(v)+'.pdf',blob=buildPdf(v),file=new File([blob],name,{type:'application/pdf'});
+  var file=pdfFile(read());
   var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+  if(ios&&canShare([file])){
     toast('Choose Save to Files',4000);
     if(await share([file]))return;
   }
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},60000);
   markSent();toast('PDF saved to your downloads');
 };

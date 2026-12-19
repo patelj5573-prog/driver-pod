@@ -1,10 +1,10 @@
 // Keeps a copy of the app on the phone so it opens with no signal.
 // It serves the saved copy first, then refreshes it in the background.
-const CACHE = 'driver-pod-v3';
+const CACHE = 'driver-pod-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
